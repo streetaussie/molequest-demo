@@ -90,7 +90,7 @@ h2{margin:8px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase
 </div></div>
 <div class="scoreboard"><table><thead id="scoreHead"><tr><th>Player</th><th class="score">Score</th></tr></thead><tbody id="pl"></tbody></table></div>
 <div id="modal"><div id="mbox"></div></div>
-<script src="./elements.js"></script>
+<script src="./elements.js?v=20261224"></script>
 <script>
 // ---------- elements: read from program/elements.json ----------
 const EL={};
@@ -111,7 +111,7 @@ document.getElementById("demo").innerHTML='<span>Demo cards:</span>'+Object.keys
 const MR=[];
 const M=(name,formula,atoms,bonds,o)=>MR.push(Object.assign({name,formula,atoms,bonds,bp:"—",fp:"—"},o));
 </script>
-<script src="./molecules.js"></script>
+<script src="./molecules.js?v=20261224"></script>
 <script>
 const MOL=MR.map(r=>{
   const atoms=Array.isArray(r.atoms)?r.atoms:r.atoms.match(/[A-Z][a-z]?/g),n=atoms.length,cnt={};atoms.forEach(e=>cnt[e]=(cnt[e]||0)+1);
