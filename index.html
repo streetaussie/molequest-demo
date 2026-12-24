@@ -1,68 +1,94 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1520">
+<meta name="theme-color" content="#07162E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MoleQuest">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<title>Mole-Quest Demo</title>
+<title>Mole-Quest · Current Demo</title>
 <style>
-:root{--bg:#0d1520;--panel:#16212f;--text:#e8eef6;--mute:#93a4b7;--line:#27384c;--acc:#4fd1a5;--bond:#9fb0c3;--warn:#ffb454}
+:root{--bg:#07162E;--panel:#102F5E;--text:#F2F7FF;--mute:#B7CDED;--line:#2B5E98;--acc:#3EA6FF;--bond:#9BD9FF;--warn:#66D9FF}
 *{box-sizing:border-box}html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",sans-serif}
 #top{display:flex;gap:14px;align-items:center;padding:10px 16px;flex-wrap:wrap}
 h1{font-size:22px;margin:0;color:var(--acc)}
 #rd{font-size:12px;color:var(--mute);margin-left:auto}
-.app{flex:1;min-height:0;display:grid;grid-template-columns:1.5fr 1fr;gap:14px;padding:0 16px 14px}
-.stage,.side{background:var(--panel);border:1px solid var(--line);border-radius:14px}
-.stage{position:relative;overflow:hidden;min-height:0}
+.app{flex:1;min-height:0;padding:0 16px 14px}
+.workspace{position:relative;height:100%;min-height:0;background:radial-gradient(ellipse at center,rgba(24,76,131,.48),rgba(7,22,46,.96) 72%);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.stage{position:absolute;inset:0;overflow:hidden;min-height:0}
+.details{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+@media(max-width:800px){body{height:auto;min-height:100%}.app{height:calc(100vh - 160px);min-height:570px;flex:none}.workspace{height:100%}}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-@media(max-width:800px){
-  body{height:auto}
-  .app{flex:none;min-height:0;grid-template-columns:1fr;grid-template-rows:minmax(340px,auto) auto}
-  .app>.stage{min-height:340px}
-}
-#banner{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:20px;font-weight:700;color:var(--warn);padding:0 10px}
-.side{padding:14px;overflow:auto}
-#turn{font-size:26px;font-weight:800}
-#msg{color:var(--warn);margin:4px 0 10px;min-height:22px}
+#banner{display:none}
+#turn{position:absolute;top:16px;left:20px;max-width:260px;font-size:21px;font-weight:800;padding:9px 12px;border:1px solid rgba(62,166,255,.55);border-radius:10px;background:rgba(5,20,43,.78);backdrop-filter:blur(10px)}
+#msg{position:absolute;top:62px;left:20px;max-width:min(310px,30vw);color:var(--warn);font-size:13px;padding:7px 10px;border-radius:8px;background:rgba(5,20,43,.74);backdrop-filter:blur(10px)}
+#info{position:absolute;inset:0;pointer-events:none}
+.hud-card{position:absolute;z-index:1;pointer-events:auto;background:rgba(5,20,43,.82);border:1px solid rgba(62,166,255,.62);border-radius:12px;padding:11px 13px;box-shadow:0 8px 26px rgba(0,0,0,.22),inset 0 0 18px rgba(62,166,255,.06);backdrop-filter:blur(9px)}
+.hud-kicker{font-size:10px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--bond);margin-bottom:3px}
+.hud-identity{top:16px;left:50%;transform:translateX(-50%);width:max-content;min-width:170px;max-width:32vw;text-align:center}
+.hud-left{top:36%;left:18px;width:min(280px,25vw)}
+.hud-right{top:36%;right:18px;width:min(280px,25vw)}
+.hud-objective{top:18px;right:20px;width:min(270px,24vw)}
+.hud-note{left:50%;bottom:22px;transform:translateX(-50%);max-width:min(420px,42vw);text-align:center}
+#btns{position:absolute;left:18px;bottom:18px;max-width:320px;padding:8px;border:1px solid rgba(62,166,255,.5);border-radius:11px;background:rgba(5,20,43,.84);backdrop-filter:blur(9px);pointer-events:auto}
 h2{margin:8px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 #mname{font-size:26px;font-weight:800}#mform{color:var(--acc);margin-bottom:6px}
 .row{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
 .row span{color:var(--mute)}.row b{text-align:right}
-#fact{font-size:13px;color:var(--mute);margin-top:6px}
+#fact{font-size:19px;line-height:1.45;color:var(--mute);margin-top:8px}
+.fact-box{background:rgba(11,60,115,.88);border:1px solid var(--acc);border-radius:12px;padding:11px 13px}
+.molecule-fact{left:50%;bottom:88px;transform:translateX(-50%);width:min(420px,40vw);text-align:center}
+.fact-box .fact-label{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--bond)}
+.fact-box #fact{font-size:19px;line-height:1.45;color:var(--text);margin-top:5px}
 .hint{font-size:12px;color:var(--mute);margin:4px 0 6px}
+.objective{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin:0 0 10px;background:rgba(7,22,46,.42)}
+.objective strong{display:block;color:var(--bond);font-size:14px}.objective span{display:block;color:var(--mute);font-size:12px;margin-top:3px}
+.stage-objective{border-top:1px solid rgba(62,166,255,.32);margin-top:8px;padding-top:7px}.stage-objective b{display:block;font-size:12px;color:var(--text)}.stage-objective span{font-size:11px}
+.discovery-status{font-size:11px;color:var(--mute);margin:3px 0 6px}.discovery-status.fresh{color:#8fffc1;font-weight:700}
 .scoreboard{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:0 16px 12px;padding:6px 12px;overflow:auto;max-height:190px}
 .scoreboard table{border-collapse:collapse;width:100%;font-size:14px}
 .scoreboard th,.scoreboard td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .scoreboard th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .scoreboard tr:last-child td{border-bottom:0}
-.scoreboard td:last-child,.scoreboard th:last-child{text-align:right}
+.scoreboard th.score,.scoreboard td.score{text-align:right}
+.scoreboard th.level,.scoreboard td.level{text-align:center}
 .scoreboard tr.on td{color:var(--acc);font-weight:700}
 .btn{padding:9px 13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;font-size:14px;font-family:inherit;margin:4px 6px 0 0}
-.btn.go{background:var(--acc);color:#04130d;border-color:var(--acc);font-weight:700}
+.btn.go{background:var(--acc);color:#04172D;border-color:var(--acc);font-weight:700}
 .btn:disabled{opacity:.4;cursor:default}
 #soundToggle{margin:0 0 0 10px;white-space:nowrap}
-#hist{font-size:13px;color:var(--mute);margin-top:8px}
-#demo{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--mute)}
+#hist{position:absolute;right:18px;bottom:18px;max-width:280px;font-size:12px;line-height:1.45;color:var(--mute);padding:9px 11px;border:1px solid rgba(62,166,255,.42);border-radius:10px;background:rgba(5,20,43,.76);backdrop-filter:blur(9px);pointer-events:auto}
+#demo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:none;gap:6px;flex-wrap:wrap;align-items:center;max-width:min(620px,50vw);padding:8px 10px;border:1px solid rgba(62,166,255,.55);border-radius:11px;background:rgba(5,20,43,.88);font-size:12px;color:var(--mute);pointer-events:auto}
+@media(max-width:800px){#turn{top:10px;left:10px;font-size:16px;max-width:44%}#msg{top:51px;left:10px;max-width:44%;font-size:11px}.hud-identity{top:92px;max-width:48vw;min-width:120px;padding:8px}.hud-objective{top:10px;right:10px;width:45%;padding:8px}.hud-left{left:10px;top:35%;width:43%;padding:8px}.hud-right{right:10px;top:35%;width:43%;padding:8px}.molecule-fact{bottom:86px;width:70%;max-width:none;padding:8px}.molecule-fact #fact{font-size:15px}#btns{left:8px;bottom:8px;max-width:45%;padding:5px}#btns .btn{padding:7px 8px;font-size:12px}#hist{right:8px;bottom:8px;max-width:45%;font-size:10px;padding:6px}#demo{bottom:8px;max-width:92%;padding:5px;z-index:5}#demo .btn{padding:6px 7px;font-size:11px}.hud-objective span{font-size:10px}}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:9}
-#modal>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:420px;width:92%;text-align:center}
+#modal>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;max-width:min(1120px,96vw);width:96vw;max-height:92vh;overflow-y:auto;text-align:left}
 #modal input,#modal select{padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);margin:4px;font-size:15px}
 #molchoice{padding:5px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit}
-#modal h2{font-size:26px;color:var(--acc);text-transform:none;letter-spacing:0}
+#modal h2{font-size:26px;color:var(--acc);text-transform:none;letter-spacing:0;text-align:center}
+.setup-rules{max-width:1000px;margin:0 auto}.setup-rules ol{line-height:1.5;padding-left:24px}.setup-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}.setup-options p{margin:4px 0}.setup-options #names{flex-basis:100%}
+.guide-header{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.guide-header h2{margin:0;text-align:left!important}.guide-header p{margin:5px 0;color:var(--mute)}
+.guide-search{min-width:min(320px,90vw);display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}.guide-search input{flex:1;min-width:180px}
+.guide-list{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.guide-list table{width:100%;border-collapse:collapse;font-size:14px}
+.guide-list th,.guide-list td{padding:9px 11px;border-bottom:1px solid rgba(43,94,152,.55);text-align:left;vertical-align:top}
+.guide-list th{position:sticky;top:0;z-index:1;background:#102F5E;color:var(--bond);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.guide-list tr:last-child td{border-bottom:0}.guide-list td.cards{font-family:ui-monospace,monospace;color:var(--bond);white-space:nowrap}.guide-list td.formula{font-size:19px;font-weight:800;color:var(--acc);white-space:nowrap}
+.guide-actions{display:flex;justify-content:space-between;gap:10px;position:sticky;bottom:-22px;padding:10px 0 0;background:linear-gradient(transparent,var(--panel) 20%)}
+@media(max-width:620px){#modal>div{padding:14px}.setup-options{display:block}.guide-list th,.guide-list td{padding:7px 6px;font-size:12px}.guide-list td.cards{white-space:normal}.guide-list td.formula{font-size:16px}}
 </style></head><body>
 <div id="top"><h1>Mole-Quest</h1><div id="rd"></div><button id="soundToggle" class="btn" type="button" aria-pressed="true">♫ Sound on</button></div>
-<div class="app">
+<div class="app"><div class="workspace">
 <div class="stage"><canvas id="cv"></canvas><div id="banner"></div></div>
-<div class="side">
+<div class="details">
 <div id="turn"></div><div id="msg"></div>
 <div id="info"></div>
 <div id="btns"></div>
 <div id="hist"></div>
 <div id="demo"></div>
+</div>
 </div></div>
-<div class="scoreboard"><table><thead><tr><th>Player</th><th>Score</th></tr></thead><tbody id="pl"></tbody></table></div>
+<div class="scoreboard"><table><thead id="scoreHead"><tr><th>Player</th><th class="score">Score</th></tr></thead><tbody id="pl"></tbody></table></div>
 <div id="modal"><div id="mbox"></div></div>
 <script src="./elements.js"></script>
 <script>
@@ -79,7 +105,7 @@ function angleFor(el,nb,nbEls){
   return a.default!==undefined?a.default:109.5;
 }
 const VE={};Object.keys(EL).forEach(s=>VE[s]=EL[s].ve);
-document.getElementById("demo").innerHTML='<span>Demo cards:</span>'+Object.keys(EL).map(s=>'<button class="btn" data-a="'+s+'">'+s+'</button>').join("")+
+document.getElementById("demo").innerHTML='<span>Demo cards:</span>'+Object.keys(EL).map(s=>'<button class="btn" data-a="'+s+'" style="background:'+EL[s].c+';color:'+EL[s].t+';border-color:'+EL[s].c+'">'+s+'</button>').join("")+
   '<button class="btn" data-a="undo">Undo</button><button class="btn" data-a="clear">Clear</button>';
 // ---------- molecules: read from program/molecules.js ----------
 const MR=[];
@@ -91,11 +117,11 @@ const MOL=MR.map(r=>{
   const atoms=Array.isArray(r.atoms)?r.atoms:r.atoms.match(/[A-Z][a-z]?/g),n=atoms.length,cnt={};atoms.forEach(e=>cnt[e]=(cnt[e]||0)+1);
   const key=Object.keys(cnt).sort().map(e=>e+cnt[e]).join("");
   const sum=Array(n).fill(0);r.bonds.forEach(([i,j,o])=>{sum[i]+=o;sum[j]+=o});
-  const fc=r.fc||{},lp=atoms.map((e,i)=>(VE[e]-(fc[i]||0)-sum[i])/2),by={};
+  const fc=r.fc||{},lp=atoms.map((e,i)=>r.lp&&r.lp[i]!==undefined?r.lp[i]:(VE[e]-(fc[i]||0)-sum[i])/2),unpaired=r.unpaired||{},by={};
   atoms.forEach((e,i)=>{if(lp[i]>0)by[e]=(by[e]||0)+lp[i]});
-  const lpTotal=lp.reduce((s,x)=>s+x,0),pi=r.bonds.reduce((s,b)=>s+b[2]-1,0);
+  const lpTotal=lp.reduce((s,x)=>s+x,0),unpairedCount=Object.values(unpaired).reduce((s,x)=>s+x,0),unpairedText=Object.keys(unpaired).map(i=>unpaired[i]+" on "+atoms[+i]).join(", "),pi=r.bonds.reduce((s,b)=>s+b[2]-1,0);
   return Object.assign({},r,{atoms,key,fc,lp,lpTotal,pi,ch:r.ch||0,pts:n+pi,mass:atoms.reduce((s,e)=>s+EL[e].m,0),
-    lpText:lpTotal?Object.keys(by).map(e=>by[e]+" on "+e).join(", "):"None"});
+    unpaired,unpairedCount,unpairedText,lpText:lpTotal?Object.keys(by).map(e=>by[e]+" on "+e).join(", "):"None"});
 });
 const keyOf=list=>{const c={};list.forEach(e=>c[e]=(c[e]||0)+1);return Object.keys(c).sort().map(e=>e+c[e]).join("")};
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
@@ -107,7 +133,7 @@ const perp=a=>nrm(crs(a,Math.abs(a[1])<.9?[0,1,0]:[1,0,0]));
 function geo(m){
   if(m.g)return m.g;
   const n=m.atoms.length,nb=Array.from({length:n},()=>[]),C=[],bd={},known={};
-  m.bonds.forEach(([i,j,o])=>{nb[i].push(j);nb[j].push(i);const d=bl(m.atoms[i],m.atoms[j],o);C.push([i,j,d,0]);bd[i+","+j]=bd[j+","+i]=d;known[i+","+j]=known[j+","+i]=1});
+  m.bonds.forEach(([i,j,o])=>{nb[i].push(j);nb[j].push(i);const pair=[i,j].sort((a,b)=>a-b).join("-"),d=m.br&&m.br[pair]!==undefined?m.br[pair]:bl(m.atoms[i],m.atoms[j],o);C.push([i,j,d,0]);bd[i+","+j]=bd[j+","+i]=d;known[i+","+j]=known[j+","+i]=1});
   for(let c=0;c<n;c++){const L=nb[c];for(let a=0;a<L.length;a++)for(let b=a+1;b<L.length;b++){
     const i=L[a],j=L[b],ov=m.ov&&m.ov[c],pair=[i,j].sort((x,y)=>x-y).join("-"),t=typeof ov==="number"?ov:(ov&&ov[pair]!==undefined?ov[pair]:angleFor(m.atoms[c],L.length,L.map(x=>m.atoms[x]))),l1=bd[c+","+i],l2=bd[c+","+j];
     C.push([i,j,Math.sqrt(l1*l1+l2*l2-2*l1*l2*Math.cos(t*Math.PI/180)),0]);known[i+","+j]=known[j+","+i]=1}}
@@ -139,9 +165,9 @@ function lpDirs(m){
   const g=geo(m),n=m.atoms.length,nb=Array.from({length:n},()=>[]),out=[];
   m.bonds.forEach(([i,j])=>{nb[i].push(j);nb[j].push(i)});
   for(let i=0;i<n;i++){
-    const k=m.lp[i];if(!k)continue;
-    const U=nb[i].map(j=>nrm(vsub(g[j],g[i])));let D=[];
-    if(U.length===1){
+    const k=m.lp[i],U=nb[i].map(j=>nrm(vsub(g[j],g[i])));let D=[];
+    if(!k)D=[];
+    else if(U.length===1){
       const a=vmul(U[0],-1);
       if(k===1)D=[a];
       else{
@@ -175,7 +201,15 @@ function lpDirs(m){
       const s=vmul(U.reduce((a,b)=>vadd(a,b),[0,0,0]),-1);
       if(vlen(s)>.25)D=[nrm(s)];
     }
-    D.forEach(d=>out.push({i,d:nrm(d)}));
+    D.forEach(d=>out.push({i,d:nrm(d),k:"lp"}));
+    const u=m.unpaired&&m.unpaired[i]||0;
+    if(u){
+      let E=[];
+      if(U.length===1)E=[perp(U[0])];
+      else if(U.length===2)E=[nrm(crs(U[0],U[1]))];
+      else E=[TET[0]];
+      for(let q=0;q<u;q++)out.push({i,d:E[q%E.length],k:"e"});
+    }
   }
   return m.lpd=out;
 }
@@ -192,14 +226,15 @@ function freeAtom(el){
 const $=id=>document.getElementById(id);
 let soundEnabled=true;
 try{soundEnabled=localStorage.getItem("molequest-sound")!=="off"}catch(e){}
-let audioCtx=null,audioMaster=null,effectsBus=null,musicBus=null,lofiTimer=null,nextLofiTime=0,lofiStepIndex=0,lofiNoiseBuffer=null;
+let audioCtx=null,audioMaster=null,audioLimiter=null,effectsBus=null,musicBus=null,lofiTimer=null,nextLofiTime=0,lofiStepIndex=0,lofiNoiseBuffer=null;
 function audioReady(){
   if(!soundEnabled)return false;
   if(!audioCtx){
     const AudioCtor=window.AudioContext||window.webkitAudioContext;if(!AudioCtor)return false;
-    audioCtx=new AudioCtor();audioMaster=audioCtx.createGain();effectsBus=audioCtx.createGain();musicBus=audioCtx.createGain();
-    effectsBus.gain.value=5.544;musicBus.gain.value=1.078;audioMaster.gain.value=.78;
-    effectsBus.connect(audioMaster);musicBus.connect(audioMaster);audioMaster.connect(audioCtx.destination);
+    audioCtx=new AudioCtor();audioMaster=audioCtx.createGain();audioLimiter=audioCtx.createDynamicsCompressor();effectsBus=audioCtx.createGain();musicBus=audioCtx.createGain();
+    effectsBus.gain.value=5.544;musicBus.gain.value=1.078;audioMaster.gain.value=4.68;
+    audioLimiter.threshold.value=-1;audioLimiter.knee.value=0;audioLimiter.ratio.value=20;audioLimiter.attack.value=.003;audioLimiter.release.value=.12;
+    effectsBus.connect(audioMaster);musicBus.connect(audioMaster);audioMaster.connect(audioLimiter);audioLimiter.connect(audioCtx.destination);
   }
   if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
   return true;
@@ -270,14 +305,19 @@ function stopLofi(){if(lofiTimer!==null){clearTimeout(lofiTimer);lofiTimer=null}
 function updateSoundButton(){const b=$("soundToggle");if(!b)return;b.textContent=soundEnabled?"♫ Sound on":"♫ Sound off";b.setAttribute("aria-pressed",soundEnabled?"true":"false")}
 $("soundToggle").onclick=()=>{
   soundEnabled=!soundEnabled;try{localStorage.setItem("molequest-sound",soundEnabled?"on":"off")}catch(e){}
-  if(soundEnabled){audioReady();if(audioMaster)audioMaster.gain.setTargetAtTime(.78,audioCtx.currentTime,.06);startLofi();playTap()}
+  if(soundEnabled){audioReady();if(audioMaster)audioMaster.gain.setTargetAtTime(4.68,audioCtx.currentTime,.06);startLofi();playTap()}
   else{stopLofi();if(audioCtx&&audioMaster)audioMaster.gain.setTargetAtTime(0,audioCtx.currentTime,.06)}
   updateSoundButton();
 };
 updateSoundButton();
 const ringR=n=>n<2?0:1+.32*n;
-let G={players:[],cur:0,target:20,phase:"setup",hist:[],msg:""};
-const STANDALONE=true;
+const STAGE_REQUIREMENTS=[null,"H","O","C","N"];
+const MISSION_BONUS=2,DISCOVERY_BONUS=2;
+let G={players:[],cur:0,target:20,mode:"classic",missionTarget:"random",round:0,missionOrder:[],discovered:{},phase:"setup",hist:[],msg:""};
+function shuffledMissionElements(){const a=Object.keys(EL);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function missionForRound(){if(G.mode!=="discovery")return null;if(G.missionTarget&&G.missionTarget!=="random")return G.missionTarget;return G.missionOrder.length?G.missionOrder[G.round%G.missionOrder.length]:Object.keys(EL)[0]}
+function claimAwards(m){if(G.mode!=="discovery")return{mission:0,discovery:0,total:0,missionElement:null,isDiscovery:false};const mission=missionForRound(),missionMatch=m.atoms.includes(mission),discovery=!G.discovered[m.name];return{mission:missionMatch?MISSION_BONUS:0,discovery:discovery?DISCOVERY_BONUS:0,total:(missionMatch?MISSION_BONUS:0)+(discovery?DISCOVERY_BONUS:0),missionElement:mission,isDiscovery:discovery}}
+const STANDALONE=true; // Hosted as a reader-free virtual-card demo.
 let standaloneBoard=[],standaloneNext=1,boardCards=[],boardLegal=true;
 let atoms=[],mol=null,molOptions=[],selectedMolName="",slot=[],bondT=0,lpStart=0,lpEnd=0,curScale=50,rot=0,boardKey="~",empty=0,simShown=false;
 
@@ -300,7 +340,7 @@ function extras(t){
   if(mol){
     if(t<lpStart||t>lpEnd+600)return out;
     const al=t>lpEnd?1-(t-lpEnd)/600:1,s=ease(Math.min(1,(t-lpStart)/450));
-    lpDirs(mol).forEach(x=>{if(slot[x.i]!==undefined)out.push({a:slot[x.i],d:x.d,k:"lp",al,s})});
+    lpDirs(mol).forEach(x=>{if(slot[x.i]!==undefined)out.push({a:slot[x.i],d:x.d,k:x.k||"lp",al,s})});
   }else if(atoms.length===1){
     const s=ease(Math.max(0,Math.min(1,(t-atoms[0].born-300)/450)));
     if(s>.01)freeAtom(atoms[0].el).forEach(x=>out.push({a:0,d:x.d,k:x.k,al:1,s}));
@@ -341,7 +381,7 @@ function frame(t){
   atoms.forEach((at,i)=>items.push({z:pts[i][2],draw:()=>{
     const e=EL[at.el],q=pts[i],s=Math.min(1,(t-at.born)/450),ea=ease(s),r=Math.max(.1,e.r*sc*.75*q[3]*ea);
     ball(q[0],q[1],r,e.c,at.el,e.t);
-    if(s<1){ctx.globalAlpha=1-s;ctx.strokeStyle="#4fd1a5";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],r*(1+s*1.1),0,7);ctx.stroke();ctx.globalAlpha=1}
+    if(s<1){ctx.globalAlpha=1-s;ctx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--acc").trim()||"#86AFFF";ctx.lineWidth=3;ctx.beginPath();ctx.arc(q[0],q[1],r*(1+s*1.1),0,7);ctx.stroke();ctx.globalAlpha=1}
   }}));
   extras(t).forEach(x=>{
     const at=atoms[x.a],dist=lpDist(at.el),q=proj(at.p[0]+x.d[0]*dist,at.p[1]+x.d[1]*dist,at.p[2]+x.d[2]*dist,sc);
@@ -380,7 +420,10 @@ function onBoard(raw){
     if(added.length){playScan(added.length);added.slice(0,3).forEach((c,i)=>window.setTimeout(()=>playElementPop(c.element,i),70+i*150))}
     if(mol&&mol!==oldMol){const bondCount=mol.bonds.length,charge=mol.ch;window.setTimeout(()=>playBondBuild(bondCount),650);window.setTimeout(()=>playMoleculeReveal(charge),1180)}
     else if(added.length&&list.length>1&&!mol)playSoftNo();
-    if(G.phase==="play")G.msg=!list.length?"Place your cards, or skip and take 2 cards from the shared pool.":mol?(mol.ch?"Ion":"Molecule")+" found! Press Claim to score.":"No molecule yet. Add or change cards, or skip your turn.";
+    if(G.phase==="play"){
+      const p=G.players[G.cur],need=G.mode==="stages"&&p?STAGE_REQUIREMENTS[p.stage-1]:null,missionMatch=G.mode==="discovery"&&mol&&mol.atoms.includes(missionForRound());
+      G.msg=!list.length?"Place your cards, or skip and take 2 cards from the shared pool.":!mol?"No molecule yet. Add or change cards, or skip your turn.":need&&!mol.atoms.includes(need)?"Level "+p.stage+" requires "+EL[need].n+" ("+need+"). Change the molecule to continue.":(mol.ch?"Ion":"Molecule")+" found! "+(missionMatch?"Mission match! ":"")+(G.mode==="stages"?"Press Complete Level "+p.stage+".":"Press Claim to score.");
+    }
     updateUI();
   }
   if(G.phase==="cleanup"&&empty>=3)nextTurn();
@@ -388,70 +431,128 @@ function onBoard(raw){
 // ---------- game ----------
 function showModal(html){$("mbox").innerHTML=html;$("modal").style.display="flex"}
 function hideModal(){$("modal").style.display="none"}
-function setup(){
-  G={players:[],cur:0,target:20,phase:"setup",hist:[],msg:""};updateUI();
-  showModal('<h2>Mole-Quest</h2><div>Points = number of atoms + π bonds (double bond: +1; triple bond: +2).</div><p>Deal up to 5 physical cards to each player; the rest form a shared pool. Build and claim a molecule, then return its cards to the pool. If you skip, the turn ends immediately and you take 2 cards from the pool. After a claim, clear the reader and the next turn starts automatically. The game does not ask which cards you take or track private hands. Return all cards to the pool before starting a new game.</p><p><label>Players <select id="np"><option>2</option><option>3</option><option>4</option></select></label></p><div id="names"></div><p><label>Target score <input id="tg" type="number" value="20" min="3" style="width:80px"></label></p><button class="btn go" id="go">Start game</button>');
+function setup(initial){
+  const prior=initial||{},missionOptions='<option value="random">Random element each round</option>'+Object.keys(EL).sort((a,b)=>EL[a].z-EL[b].z).map(e=>'<option value="'+e+'">'+EL[e].n+' ('+e+')</option>').join("");
+  G={players:[],cur:0,target:20,mode:"classic",missionTarget:"random",round:0,missionOrder:[],discovered:{},phase:"setup",hist:[],msg:""};updateUI();
+  showModal('<div class="setup-rules"><h2>Mole-Quest</h2><ol><li>Choose players and a game mode.</li><li>Deal up to 5 physical cards to each player; all remaining cards form a shared pool. The game does not track private hands.</li><li>On your turn, place cards on the reader to build a molecule. A valid molecule appears on screen.</li><li><b>Classic:</b> claim any valid molecule for points. The first player to reach the selected target wins.</li><li><b>Stage Challenge:</b> each player has a personal level. Level 1 accepts any molecule; Levels 2–5 require Hydrogen, Oxygen, Carbon, then Nitrogen. The first player to complete Level 5 wins.</li><li><b>Discovery Missions:</b> choose an element objective, or use a random objective that changes each round. A matching claimed molecule earns +2 points; the first time each molecule or ion is claimed in the game earns a one-time +2 Discovery Bonus. The first player to reach the selected target wins.</li><li>After claiming, return the cards to the shared pool and clear the reader. If you cannot continue, clear the reader, then press Skip to end your turn and take 2 cards.</li></ol><div class="setup-options"><p><label>Players <select id="np"><option>2</option><option>3</option><option>4</option></select></label></p><div id="names"></div><p><label>Mode <select id="mode"><option value="classic">Classic — score race</option><option value="stages">Stage Challenge — five levels</option><option value="discovery">Discovery Missions — objective race</option></select></label></p><p id="lengthChoice"><label>Game length <select id="tg"><option value="20">Short — 20 points</option><option value="40">Moderate — 40 points</option><option value="80">Long — 80 points</option></select></label></p><p id="missionChoice"><label>Mission objective <select id="missionTarget">'+missionOptions+'</select></label></p></div><button class="btn go" id="continueGuide">Continue to molecule guide</button></div>');
   const names=()=>{const n=+$("np").value;$("names").innerHTML=Array.from({length:n},(_,i)=>'<input class="nm" placeholder="Player '+(i+1)+'">').join("")};
-  $("np").onchange=names;names();
-  $("go").onclick=()=>{
+  $("np").value=String(prior.names?.length||2);names();
+  [...document.querySelectorAll(".nm")].forEach((x,i)=>x.value=prior.names?.[i]||"");
+  $("mode").value=prior.mode||"classic";$("tg").value=String(prior.target||20);$("missionTarget").value=prior.missionTarget||"random";
+  const syncOptions=()=>{const mode=$("mode").value;$("lengthChoice").style.display=mode==="stages"?"none":"block";$("missionChoice").style.display=mode==="discovery"?"block":"none"};
+  $("np").onchange=names;$("mode").onchange=syncOptions;syncOptions();
+  $("continueGuide").onclick=()=>{
+    const draft={names:[...document.querySelectorAll(".nm")].map((x,i)=>x.value.trim()||"Player "+(i+1)),mode:$("mode").value,target:+$("tg").value||20,missionTarget:$("missionTarget").value};
+    showMoleculeGuide(draft);
+  };
+}
+function showMoleculeGuide(draft,inGame){
+  const ions=MOL.filter(m=>m.ch).length;
+  const actions=inGame?'<button class="btn go" id="returnGame">Return to game</button>':'<button class="btn" id="backToSetup">Back</button><button class="btn go" id="startGame">Start game</button>';
+  showModal('<div class="guide-header"><div><h2>Molecule combination guide</h2><p>Element cards needed → resulting formula. Shapes are not shown here.</p></div><label class="guide-search">Search<input id="guideSearch" type="search" placeholder="Name, formula, or element"></label></div><div class="guide-list"><table><thead><tr><th>Result</th><th>Cards needed</th><th>Formula</th></tr></thead><tbody id="moleculeList"></tbody></table></div><div class="guide-actions"><span id="guideCount"></span><div>'+actions+'</div></div>');
+  const sorted=MOL.slice().sort((a,b)=>a.name.localeCompare(b.name));
+  const cardsFor=m=>{const counts={};m.atoms.forEach(e=>counts[e]=(counts[e]||0)+1);return Object.keys(counts).sort((a,b)=>EL[a].z-EL[b].z).map(e=>e+" × "+counts[e]).join(" + ")};
+  const render=()=>{
+    const q=$("guideSearch").value.trim().toLowerCase(),matches=sorted.filter(m=>{
+      const cards=cardsFor(m),elementNames=m.atoms.map(e=>EL[e].n+" "+e).join(" ");
+      return !q||(m.name+" "+m.formula+" "+cards+" "+elementNames).toLowerCase().includes(q);
+    });
+    const body=$("moleculeList");body.replaceChildren();
+    if(!matches.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="No matching combinations.";tr.appendChild(td);body.appendChild(tr)}
+    matches.forEach(m=>{
+      const tr=document.createElement("tr"),name=document.createElement("td"),cards=document.createElement("td"),formula=document.createElement("td");
+      name.textContent=m.name+(m.ch?" (ion)":"");cards.textContent=cardsFor(m);formula.textContent=m.formula;
+      cards.className="cards";formula.className="formula";tr.append(name,cards,formula);body.appendChild(tr);
+    });
+    $("guideCount").textContent="Showing "+matches.length+" of "+MOL.length+" supported species ("+ions+" ions).";
+  };
+  $("guideSearch").oninput=render;render();
+  if(inGame){$("returnGame").onclick=()=>{hideModal();updateUI()};return}
+  $("backToSetup").onclick=()=>setup(draft);
+  $("startGame").onclick=()=>{
     if(soundEnabled){audioReady();startLofi();playStart()}
-    const nm=[...document.querySelectorAll(".nm")].map((x,i)=>x.value.trim()||"Player "+(i+1));
-    G={players:nm.map(name=>({name,score:0})),cur:0,target:Math.max(3,+$("tg").value||20),phase:"play",hist:[],msg:"Build and claim a molecule, or skip and take 2 cards from the shared pool."};
+    G={players:draft.names.map(name=>({name,score:0,stage:1})),cur:0,target:draft.target,mode:draft.mode,missionTarget:draft.missionTarget,round:0,missionOrder:shuffledMissionElements(),discovered:{},phase:"play",hist:[],msg:""};
+    if(G.mode==="discovery"){const first=missionForRound();G.msg="Round 1 mission: include "+EL[first].n+" ("+first+"). Build a molecule, then claim or skip."}else G.msg="Build and claim a molecule, or skip and take 2 cards from the shared pool.";
     empty=0;boardKey="~";standaloneBoard=[];standaloneNext=1;if(!STANDALONE)fetch("/sim?clear=1");hideModal();updateUI();
   };
 }
 function claim(){
   if(G.phase!=="play"||!mol||!boardLegal)return;
-  const p=G.players[G.cur];playClaim();
-  p.score+=mol.pts;
-  G.hist.unshift(p.name+" built "+mol.name+" (+"+mol.pts+")");
-  if(p.score>=G.target){playVictory();G.phase="won";updateUI();showModal('<h2>'+p.name+' wins!</h2><div style="font-size:18px;margin:8px 0 14px">'+p.score+' points. Last molecule: '+mol.name+' ('+mol.formula+')</div><button class="btn go" id="again">New game</button>');$("again").onclick=setup;return}
-  G.phase="cleanup";empty=0;G.msg="+"+mol.pts+" points! Return the cards to the shared pool and clear the reader; the next turn starts automatically.";updateUI();
+  const p=G.players[G.cur],need=G.mode==="stages"?STAGE_REQUIREMENTS[p.stage-1]:null;
+  if(need&&!mol.atoms.includes(need))return;
+  playClaim();
+  const molecule=mol,awards=claimAwards(molecule),earned=molecule.pts+awards.total;
+  p.score+=earned;G.discovered[molecule.name]=true;
+  const details=[molecule.pts+" molecule points"];
+  if(awards.mission)details.push("+"+awards.mission+" mission");
+  if(awards.discovery)details.push("+"+awards.discovery+" discovery");
+  const pointsNote="(+"+earned+" total: "+details.join(" ")+")";
+  if(G.mode==="stages"){
+    const passed=p.stage;
+    G.hist.unshift(p.name+" completed Level "+passed+" with "+molecule.name+" "+pointsNote);
+    if(passed>=STAGE_REQUIREMENTS.length){playVictory();G.phase="won";updateUI();showModal('<h2>'+p.name+' completed the Stage Challenge!</h2><div style="font-size:18px;margin:8px 0 14px">All five levels cleared. Score: '+p.score+'. Final molecule: '+molecule.name+' ('+molecule.formula+')</div><button class="btn go" id="again">New game</button>');$("again").onclick=setup;return}
+    p.stage++;
+  }else{
+    G.hist.unshift(p.name+" built "+molecule.name+" "+pointsNote);
+    if(p.score>=G.target){playVictory();G.phase="won";updateUI();showModal('<h2>'+p.name+' wins!</h2><div style="font-size:18px;margin:8px 0 14px">'+p.score+' points. Last molecule: '+molecule.name+' ('+molecule.formula+')</div><button class="btn go" id="again">New game</button>');$("again").onclick=setup;return}
+  }
+  G.phase="cleanup";empty=0;G.msg="+"+earned+" points"+(awards.total?" including +"+awards.total+" bonus points":"")+"! Return the cards to the shared pool and clear the reader; the next turn starts automatically.";updateUI();
 }
 function skipTurn(){
   if(G.phase!=="play"||boardCards.length)return;
   playSkip();const p=G.players[G.cur];
   G.hist.unshift(p.name+" skipped and took 2 cards");
-  G.cur=(G.cur+1)%G.players.length;G.phase="play";
+  G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.round++;G.phase="play";
   G.msg=p.name+" skipped and takes 2 cards from the shared pool.";updateUI();
 }
 function nextTurn(){
-  playTurnPass();G.cur=(G.cur+1)%G.players.length;G.phase="play";G.msg="Build and claim a molecule, or skip and take 2 cards from the shared pool.";boardKey="~";updateUI();
+  playTurnPass();G.cur=(G.cur+1)%G.players.length;if(G.cur===0)G.round++;G.phase="play";G.msg=G.mode==="discovery"?"Round "+(G.round+1)+" mission: include "+EL[missionForRound()].n+" ("+missionForRound()+"). Build and claim a molecule, or skip.":"Build and claim a molecule, or skip and take 2 cards from the shared pool.";boardKey="~";updateUI();
 }
 function updateUI(){
   const P=G.players;
-  $("pl").innerHTML=P.map((p,i)=>'<tr class="'+(i===G.cur&&G.phase!=="won"?"on":"")+'"><td>'+p.name+'</td><td>'+p.score+' / '+G.target+'</td></tr>').join("");
+  $("scoreHead").innerHTML=G.mode==="stages"?'<tr><th>Player</th><th class="level">Level</th><th class="score">Score</th></tr>':'<tr><th>Player</th><th class="score">Score</th></tr>';
+  $("pl").innerHTML=P.map((p,i)=>'<tr class="'+(i===G.cur&&G.phase!=="won"?"on":"")+'"><td>'+p.name+'</td>'+(G.mode==="stages"?'<td class="level">Level '+Math.min(p.stage,STAGE_REQUIREMENTS.length)+'</td>':'')+'<td class="score">'+p.score+(G.mode!=="stages"?" / "+G.target:"")+'</td></tr>').join("");
   if(!P.length){$("turn").textContent="";$("msg").textContent="";$("info").innerHTML="";$("btns").innerHTML="";$("hist").innerHTML="";$("banner").textContent="";return}
-  $("turn").textContent=G.phase==="won"?"Game over":P[G.cur].name+"'s turn";
+  const p=P[G.cur],need=G.mode==="stages"?STAGE_REQUIREMENTS[p.stage-1]:null,mission=missionForRound();
+  $("turn").textContent=G.phase==="won"?"Game over":p.name+"'s turn";
   $("msg").textContent=G.msg;
-  $("banner").textContent=G.phase==="cleanup"?"Clear the reader; next turn starts automatically":"";
+  $("banner").textContent="";
   const row=r=>'<div class="row"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>';
-  let h="";
+  const stageObjective=G.mode==="stages"?'<div class="hud-card objective hud-objective"><div class="hud-kicker">Stage Challenge · Level '+p.stage+'</div><strong>'+p.stage+' of '+STAGE_REQUIREMENTS.length+(need?" · Include "+EL[need].n:" · Open molecule")+'</strong><span>'+(need?"Your claimed species must contain "+EL[need].n+" ("+need+").":"Claim any valid species to advance.")+'</span></div>':'';
+  const missionObjective=G.mode==="discovery"?'<div class="hud-card objective hud-objective"><div class="hud-kicker">Discovery Mission · Round '+(G.round+1)+'</div><strong>Include '+EL[mission].n+' ('+mission+')</strong><span>Matching claims earn +'+MISSION_BONUS+' points this round.</span></div>':'';
+  let h=stageObjective+missionObjective;
   if(mol){
-    const chooser=molOptions.length>1?'<div class="hint">Several species can use these atoms. Choose one: <select id="molchoice">'+molOptions.map(m=>'<option value="'+m.name+'"'+(m.name===mol.name?' selected':'')+'>'+m.name+(m.ch?' ('+m.formula+')':'')+'</option>').join("")+'</select></div>':'';
+    const chooser=molOptions.length>1?'<div class="hint">Choose a species:<br><select id="molchoice">'+molOptions.map(m=>'<option value="'+m.name+'"'+(m.name===mol.name?' selected':'')+'>'+m.name+(m.ch?' ('+m.formula+')':'')+'</option>').join("")+'</select></div>':'',awards=claimAwards(mol);
+    const discovery=G.mode==="discovery"?(awards.isDiscovery?'<div class="discovery-status fresh">First discovery · +'+DISCOVERY_BONUS+' points</div>':'<div class="discovery-status">Already claimed this game</div>'):'';
     const s=mol.bonds.filter(b=>b[2]===1).length,d=mol.bonds.filter(b=>b[2]===2).length,t=mol.bonds.filter(b=>b[2]===3).length;
     const ty=[s&&s+" single",d&&d+" double",t&&t+" triple"].filter(Boolean).join(", ");
     const n=Math.abs(mol.ch),chTxt=mol.ch?n+(mol.ch>0?"+":"−")+" ("+n+(mol.ch>0?" missing":" extra")+(n>1?" electrons)":" electron)"):"";
-    const rows=[[mol.ch?"Formula mass":"Molecular mass",mol.mass.toFixed(2)+" g/mol"],["Bonds",mol.bonds.length+" ("+ty+")"],["Sigma bonds (σ)",mol.bonds.length],["Pi bonds (π)",mol.pi],["Shape",mol.shape],["Bond angle",mol.angle],["Lone pairs",mol.lpText]];
+    const rows=[[mol.ch?"Formula mass":"Molecular mass",mol.mass.toFixed(2)+" g/mol"],["Bonds",mol.bonds.length+" ("+ty+")"],["Sigma bonds (σ)",mol.bonds.length],["Pi bonds (π)",mol.pi],["Geometry shape",mol.shape],["Bond angle",mol.angle],["Lone pairs",mol.lpText]];
+    if(mol.unpairedCount)rows.push(["Unpaired electrons",mol.unpairedText]);
     if(mol.ch)rows.push(["Charge",chTxt]);else rows.push(["Boiling point",mol.bp],["Freezing point",mol.fp]);
-    rows.push(["Points",mol.atoms.length+" atoms + "+mol.pi+" π = "+mol.pts]);
-    h=chooser+'<h2>'+(mol.ch?"Ion":"Molecule")+' formed</h2><div id="mname">'+mol.name+'</div><div id="mform">'+mol.formula+'</div>'+rows.map(row).join("")+
-      '<div id="fact">'+mol.fact+'</div>'+(mol.ch?"":'<div class="hint">Boiling and freezing points are at normal pressure (1 atm).</div>')+
-      '<button class="btn" data-lp="1">Show lone pairs (L)</button>';
+    rows.push(["Base points",mol.atoms.length+" atoms + "+mol.pi+" π = "+mol.pts]);
+    const structure=rows.filter(r=>["Bonds","Sigma bonds (σ)","Pi bonds (π)","Geometry shape","Bond angle"].includes(r[0]));
+    const properties=rows.filter(r=>!structure.includes(r));
+    h+='<div class="hud-card hud-identity"><div class="hud-kicker">'+(mol.ch?"Ion formed":"Molecule formed")+'</div><div id="mname">'+mol.name+'</div><div id="mform">'+mol.formula+'</div>'+discovery+chooser+'</div>'+
+      '<div class="hud-card hud-left"><div class="hud-kicker">Structure</div>'+structure.map(row).join("")+'<button class="btn" data-lp="1">Show lone pairs (L)</button></div>'+
+      '<div class="hud-card hud-right"><div class="hud-kicker">Properties</div>'+properties.map(row).join("")+(mol.ch?"":'<div class="hint">Boiling and freezing points are at normal pressure (1 atm).</div>')+'</div>'+
+      '<div class="fact-box hud-card molecule-fact"><div class="fact-label">Fun fact</div><div id="fact">'+mol.fact+'</div></div>';
   }else if(atoms.length===1){
     const e=EL[atoms[0].el];
-    h='<h2>Element</h2><div id="mname">'+e.n+'</div><div id="mform">'+atoms[0].el+'</div>'+
-      [["Atomic number",e.z],["Atomic mass",e.m+" u"],["Electron configuration",e.cfg],["Valence electrons",e.ve],["Lone pairs (yellow)",e.lp0||"None"],["Unpaired electrons (blue)",e.un0],["Usually forms",e.val+(e.val>1?" bonds":" bond")]].map(row).join("")+
-      '<div id="fact">Add more cards to build a molecule.</div>';
-  }else if(atoms.length)h='<h2>Molecule</h2><div id="mname">No molecule yet</div>';
+    h+='<div class="hud-card hud-identity"><div class="hud-kicker">Element scan</div><div id="mname">'+e.n+'</div><div id="mform">'+atoms[0].el+'</div></div>'+
+      '<div class="hud-card hud-left"><div class="hud-kicker">Atomic data</div>'+[["Atomic number",e.z],["Atomic mass",e.m+" u"],["Electron configuration",e.cfg]].map(row).join("")+'</div>'+
+      '<div class="hud-card hud-right"><div class="hud-kicker">Bonding</div>'+[["Valence electrons",e.ve],["Lone pairs",e.lp0||"None"],["Unpaired electrons",e.un0],["Usually forms",e.val+(e.val>1?" bonds":" bond")]].map(row).join("")+'<div class="hint">Add more cards to build a molecule.</div></div>';
+  }else if(atoms.length)h+='<div class="hud-card hud-note"><div class="hud-kicker">Molecule scan</div><div id="mname">No molecule yet</div><div class="hint">Change or add cards to complete a molecule.</div></div>';
+  else if(G.mode==="stages")h+='<div class="hud-card hud-note"><div class="hud-kicker">Stage Challenge</div><div>Place element cards around the reader to build a molecule.</div></div>';
   $("info").innerHTML=h;
-  const can=G.phase==="play";
-  $("btns").innerHTML=G.phase==="cleanup"?'<button class="btn" disabled>Waiting for reader to clear…</button>':'<button class="btn go" data-c="claim"'+(can&&mol&&boardLegal?"":" disabled")+'>'+(mol?"Claim "+mol.name+" (+"+mol.pts+")":"Claim molecule")+'</button><button class="btn" data-c="skip"'+(can&&!boardCards.length?"":" disabled")+'>Skip turn · take 2 cards</button>';
+  const can=G.phase==="play",matches=!need||!!(mol&&mol.atoms.includes(need)),awards=mol?claimAwards(mol):{total:0};
+  const claimLabel=G.mode==="stages"?"Complete Level "+p.stage+(mol?(matches?" · "+mol.name+" (+"+(mol.pts+awards.total)+")":" · needs "+need):""):"Claim "+(mol?mol.name:"molecule")+(mol?" (+"+(mol.pts+awards.total)+")":"");
+  $("btns").innerHTML=(G.phase==="cleanup"?'<button class="btn" disabled>Waiting for reader to clear…</button>':'<button class="btn go" data-c="claim"'+(can&&mol&&boardLegal&&matches?"":" disabled")+'>'+claimLabel+'</button><button class="btn" data-c="skip"'+(can&&!boardCards.length?"":" disabled")+'>Skip turn · take 2 cards</button>')+'<button class="btn" data-c="guide">Molecule guide</button>';
   $("hist").innerHTML=G.hist.slice(0,5).map(x=>"• "+x).join("<br>");
 }
 $("info").onclick=e=>{if(e.target.closest("[data-lp]")){playLonePair();showLP()}};
 $("info").onchange=e=>{if(e.target.id==="molchoice"){playTap();selectedMolName=e.target.value;boardKey="~"}};
-$("btns").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.c==="claim")claim();else if(b.dataset.c==="skip")skipTurn();else if(b.dataset.c==="next")nextTurn()};
+$("btns").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;if(b.dataset.c==="claim")claim();else if(b.dataset.c==="skip")skipTurn();else if(b.dataset.c==="next")nextTurn();else if(b.dataset.c==="guide")showMoleculeGuide(null,true)};
 $("demo").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
   if(STANDALONE){
     if(a==="clear"){playTap();standaloneBoard=[]}
@@ -489,5 +590,4 @@ setup();poll();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
 }
-</script>
-</body></html>
+</script></body></html>

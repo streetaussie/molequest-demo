@@ -132,3 +132,29 @@ M("Ethanethiol","C₂H₅SH","CCSHHHHHH",[[0,1,1],[1,2,1],[0,3,1],[0,4,1],[0,5,1
 M("Methylphosphine","CH₃PH₂","CPHHHHH",[[0,1,1],[0,2,1],[0,3,1],[0,4,1],[1,5,1],[1,6,1]],{shape:"Tetrahedral around C, pyramidal at P",angle:"—",fact:"An organophosphorus molecule with one C–P bond."});
 M("Dimethylphosphine","(CH₃)₂PH","CCPHHHHHHH",[[0,2,1],[1,2,1],[2,3,1],[0,4,1],[0,5,1],[0,6,1],[1,7,1],[1,8,1],[1,9,1]],{shape:"Tetrahedral around C, pyramidal at P",angle:"—",fact:"An organophosphorus molecule with two C–P bonds and one P–H bond."});
 
+
+// Additional common, simple molecules found in the full element set.
+M("Ozone","O₃","OOO",[[0,1,2],[0,2,1]],{fc:{0:1,2:-1},br:{"0-1":1.278,"0-2":1.278},flat:true,ov:{0:116.8},shape:"Bent",angle:"116.8°",fact:"Ozone is a bent molecule. Resonance makes its two O–O bonds equivalent."});
+M("Nitrous oxide","N₂O","NNO",[[0,1,3],[1,2,1]],{fc:{1:1,2:-1},br:{"0-1":1.128,"1-2":1.186},ov:{1:180},shape:"Linear",angle:"180°",fact:"Also called laughing gas; its atoms form a straight N–N–O chain."});
+M("Nitric oxide (radical)","NO","NO",[[0,1,2]],{lp:[1,2],unpaired:{0:1},br:{"0-1":1.154},shape:"Linear",angle:"—",fact:"Nitric oxide has one unpaired electron; it is made during combustion and also acts as a signaling molecule in the body."});
+M("Nitrogen dioxide (radical)","NO₂","NOO",[[0,1,2],[0,2,1]],{fc:{0:1,2:-1},lp:[0,2,3],unpaired:{0:1},br:{"0-1":1.193,"0-2":1.193},flat:true,ov:{0:134.1},shape:"Bent",angle:"134.1°",fact:"Nitrogen dioxide is a bent radical with one unpaired electron; resonance makes the two N–O bonds equivalent."});
+M("Silicon monoxide","SiO","SiO",[[0,1,2]],{br:{"0-1":1.510},shape:"Linear",angle:"—",fact:"A simple gas-phase silicon oxide molecule, also observed in space."});
+M("Silicon tetrafluoride","SiF₄","SiFFFF",[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],{shape:"Tetrahedral",angle:"109.5°",fact:"A tetrahedral silicon fluoride used in industrial processes."});
+M("Boron tribromide","BBr₃","BBrBrBr",[[0,1,1],[0,2,1],[0,3,1]],{br:{"0-1":1.893,"0-2":1.893,"0-3":1.893},flat:true,shape:"Trigonal planar",angle:"120°",fact:"Boron tribromide is a trigonal-planar Lewis acid used in chemical synthesis."});
+M("Bromine monochloride","BrCl","BrCl",[[0,1,1]],{br:{"0-1":2.136},shape:"Linear",angle:"—",fact:"A simple interhalogen molecule made of bromine and chlorine."});
+M("Iodine monochloride","ICl","ICl",[[0,1,1]],{br:{"0-1":2.321},shape:"Linear",angle:"—",fact:"A simple interhalogen molecule used in some chemical analyses and syntheses."});
+M("Iodine monobromide","IBr","IBr",[[0,1,1]],{br:{"0-1":2.469},shape:"Linear",angle:"—",fact:"A diatomic interhalogen molecule made of iodine and bromine."});
+
+// Added for the four new element cards in Checkpoint 3.
+M("Silicon dioxide (gas-phase molecule)","SiO₂","SiOO",[[0,1,2],[0,2,2]],{shape:"Linear",angle:"180°",fact:"As an isolated gas-phase molecule, SiO₂ is linear. Ordinary sand and quartz are extended silicon-oxygen networks, not separate SiO₂ molecules."});
+M("Boric acid","H₃BO₃","BOOOHHH",[[0,1,1],[0,2,1],[0,3,1],[1,4,1],[2,5,1],[3,6,1]],{flat:true,shape:"Trigonal planar around B; bent at each O",angle:"120° around B; about 112° at O",fact:"Boric acid is a familiar boron compound used in products such as insecticides and glass."});
+M("Boron trifluoride","BF₃","BFFF",[[0,1,1],[0,2,1],[0,3,1]],{flat:true,shape:"Trigonal planar",angle:"120°",fact:"Boron trifluoride has three bonds arranged in a flat triangle."});
+M("Boron trichloride","BCl₃","BClClCl",[[0,1,1],[0,2,1],[0,3,1]],{flat:true,shape:"Trigonal planar",angle:"120°",fact:"Boron trichloride is a trigonal-planar molecule."});
+M("Silane","SiH₄","SiHHHH",[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],{shape:"Tetrahedral",angle:"109.5°",fact:"Silane is the silicon analogue of methane."});
+M("Silicon tetrachloride","SiCl₄","SiClClClCl",[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],{shape:"Tetrahedral",angle:"109.5°",fact:"Four chlorine atoms surround silicon in a tetrahedral arrangement."});
+M("Hydrogen bromide","HBr","HBr",[[0,1,1]],{shape:"Linear",angle:"—",fact:"Hydrogen bromide is a diatomic hydrogen halide."});
+M("Hydrogen iodide","HI","HI",[[0,1,1]],{shape:"Linear",angle:"—",fact:"Hydrogen iodide is a diatomic hydrogen halide."});
+M("Bromine gas","Br₂","BrBr",[[0,1,1]],{shape:"Linear",angle:"—",fact:"Bromine molecules contain two bromine atoms."});
+M("Iodine gas","I₂","II",[[0,1,1]],{shape:"Linear",angle:"—",fact:"Iodine molecules contain two iodine atoms."});
+M("Bromomethane","CH₃Br","CBrHHH",[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],{shape:"Tetrahedral",angle:"about 109.5°",fact:"Bromomethane has one bromine atom bonded to a methyl group."});
+M("Iodomethane","CH₃I","CIHHH",[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],{shape:"Tetrahedral",angle:"about 109.5°",fact:"Iodomethane has one iodine atom bonded to a methyl group."});
