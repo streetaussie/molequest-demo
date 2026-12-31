@@ -1,0 +1,6 @@
+# Reader settings for this Windows copy
+POWER_DBM = 12
+READ_MODE = multi
+HOLD_SECONDS = 2.5
+# Leave blank for automatic CH340 detection. If needed, enter e.g. COM3.
+READER_PORT =
