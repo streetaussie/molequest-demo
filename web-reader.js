@@ -219,7 +219,7 @@
 
     function shareUrl() {
       const url = new URL(location.href);
-      url.search = "?v=reader2";
+      url.search = "?v=menu1";
       url.hash = "cards=v1." + packCards(cards);
       return url.toString();
     }
@@ -281,3 +281,4 @@
 
   window.MoleQuestReader = { create };
 })();
+

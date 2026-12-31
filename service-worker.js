@@ -1,5 +1,5 @@
-const CACHE = "molequest-demo-v6";
-const FILES = ["./index.html", "./web-reader.js?v=reader2", "./elements.js?v=reader2", "./molecules.js?v=reader2", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
+const CACHE = "molequest-demo-v7";
+const FILES = ["./index.html", "./menu.js?v=menu1", "./molequest-logo.jpeg?v=menu1", "./web-reader.js?v=menu1", "./elements.js?v=menu1", "./molecules.js?v=menu1", "./manifest.webmanifest", "./apple-touch-icon.png", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
 });
@@ -20,5 +20,6 @@ self.addEventListener("fetch", event => {
     return response;
   }).catch(() => Response.error())));
 });
+
 
 
