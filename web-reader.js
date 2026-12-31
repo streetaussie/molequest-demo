@@ -3,6 +3,7 @@
   const symbols = ["H", "C", "N", "O", "P", "S", "F", "Cl", "B", "Si", "Br", "I"];
   const holdMs = 2500;
   const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2, "0")).join("").toUpperCase();
+  const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
   function cardList(value) {
     if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid card list");
@@ -55,15 +56,41 @@
     let cards = new Map(), seen = new Map(), incoming = new Uint8Array();
     let port = null, writer = null, streamReader = null, readDone = null, timer = null;
     let running = false, busy = false, closing = false, notice = "";
+    let choice = "auto", activeMode = "multi", preferred = "", attempts = 0, lastTagAt = 0;
+    let bytesReceived = 0, replies = 0, cardReports = 0;
     const supported = () => window.isSecureContext && "serial" in navigator;
 
+    function snapshot() {
+      const now = performance.now();
+      for (const [id, time] of seen) if (now - time > holdMs) seen.delete(id);
+      const ids = Array.from(seen.keys()).sort();
+      return { cards: ids.filter(id => cards.has(id)).map(id => ({ id, element: cards.get(id) })),
+        legal: ids.every(id => cards.has(id)), unknown: ids.filter(id => !cards.has(id)).length };
+    }
+
     function refresh() {
-      const unknown = Array.from(seen.keys()).some(id => !cards.has(id));
+      const current = snapshot(), counts = new Map();
+      for (const card of current.cards) counts.set(card.element, (counts.get(card.element) || 0) + 1);
+      const detected = Array.from(counts, ([element, count]) => element + (count > 1 ? " × " + count : "")).join(", ");
       let status = notice;
-      if (running) status = unknown ? "Reader connected · unrecognized card" : "Reader connected";
-      else if (!status) status = !supported() ? "Use Chrome or Edge on a computer for the reader." :
+      if (running) {
+        if (current.unknown) status = "Card detected · not in this link";
+        else if (detected) status = "Detected " + detected;
+        else if (!cards.size) status = "Port open · card list missing";
+        else status = replies ? "Reader responding · waiting for cards" : "Port open · waiting for reader response";
+      } else if (!status) status = !supported() ? "Use Chrome or Edge on a computer for the reader." :
         cards.size ? "Reader disconnected · " + cards.size + " cards ready" : "Open a play link or load cards.json to use the reader.";
-      document.querySelectorAll("[data-reader-status]").forEach(el => { if (el.textContent !== status) el.textContent = status; });
+      const preview = detected ? "Detected " + detected + (current.unknown ? " · " + current.unknown + " unrecognized" : "") :
+        current.unknown ? "Unrecognized card detected. Check the play link." :
+        running ? "Place a card on the reader to see it here." : "Connect the reader to check a card.";
+      const details = "Received " + bytesReceived + " bytes · " + replies + " replies · " + cardReports + " card reports" +
+        (running ? " · reading in " + activeMode + " mode" : "");
+      const setText = (selector, value) => document.querySelectorAll(selector).forEach(el => {
+        if (el.textContent !== value) el.textContent = value;
+      });
+      setText("[data-reader-status]", status);
+      setText("[data-reader-preview]", preview);
+      setText("[data-reader-diagnostics]", details);
       const header = document.getElementById("rd");
       if (header && header.textContent !== status) header.textContent = status;
       document.querySelectorAll("[data-reader-connect]").forEach(el => {
@@ -72,27 +99,48 @@
         el.disabled = busy || !supported();
       });
       document.querySelectorAll("[data-reader-share]").forEach(el => { el.disabled = !cards.size; });
+      document.querySelectorAll("[data-reader-mode]").forEach(el => { if (el.value !== choice) el.value = choice; });
+    }
+
+    function completeTagAt(bytes, start) {
+      for (let i = start; i + 7 <= bytes.length; i++) {
+        if (bytes[i] !== 0xBB || bytes[i + 1] !== 2 || bytes[i + 2] !== 0x22) continue;
+        const length = (bytes[i + 3] << 8) | bytes[i + 4];
+        if (length >= 6 && length <= 1024 && i + 7 + length <= bytes.length) return i;
+      }
+      return -1;
     }
 
     function consume(chunk) {
+      bytesReceived += chunk.length;
       const joined = new Uint8Array(incoming.length + chunk.length);
       joined.set(incoming); joined.set(chunk, incoming.length);
       let i = 0;
       while (i < joined.length) {
         if (joined[i] !== 0xBB) { i++; continue; }
         if (joined.length - i < 5) break;
+        const type = joined[i + 1], command = joined[i + 2];
         const length = (joined[i + 3] << 8) | joined[i + 4];
-        if (length > 4096) { i++; continue; }
+        if (![0, 1, 2, 255].includes(type) || length > 1024) { i++; continue; }
         const end = i + 5 + length;
-        if (end + 2 > joined.length) break;
-        if (joined[end + 1] !== 0x7E) { i++; continue; }
-        if (joined[i + 1] === 2 && joined[i + 2] === 0x22 && length >= 6) {
+        if (end + 2 > joined.length) {
+          const nextTag = completeTagAt(joined, i + 1);
+          if (nextTag >= 0) { i = nextTag; continue; }
+          break;
+        }
+        // Match the desktop reader's response layout, including replies split across reads.
+        if (type === 1 || type === 2 || type === 255) replies++;
+        if (type === 2 && command === 0x22 && length >= 6) {
           const id = hex(joined.slice(i + 8, end - 2));
-          if (id) seen.set(id, performance.now());
+          if (id) {
+            lastTagAt = performance.now(); seen.set(id, lastTagAt); cardReports++;
+            preferred = activeMode;
+          }
         }
         i = end + 2;
       }
       incoming = joined.slice(i);
+      refresh();
     }
 
     async function readLoop(selected) {
@@ -116,12 +164,16 @@
 
     async function scan() {
       if (!running) return;
+      if (choice !== "auto") activeMode = choice;
+      else if (preferred && performance.now() - lastTagAt < 8000) activeMode = preferred;
+      else activeMode = attempts++ % 2 === 0 ? "multi" : "single";
       try {
-        await writer.write(frame(0x27, [0x22, 0, 0x1E]));
-        if (running) timer = setTimeout(scan, 1100);
+        await writer.write(activeMode === "single" ? frame(0x22) : frame(0x27, [0x22, 0, 0x1E]));
+        if (running) timer = setTimeout(scan, activeMode === "single" ? 350 : 1100);
       } catch (_) {
         if (running) void close("Reader disconnected. Connect it again to continue.");
       }
+      refresh();
     }
 
     async function close(message = "") {
@@ -143,14 +195,18 @@
       busy = true; notice = ""; refresh();
       try {
         const selected = previouslyAllowed || await navigator.serial.requestPort();
-        await selected.open({ baudRate: 115200 });
+        await selected.open({ baudRate: 115200, dataBits: 8, stopBits: 1, parity: "none", flowControl: "none" });
         port = selected;
+        // Match the signals used by the Windows desktop serial connection.
+        try { await selected.setSignals({ dataTerminalReady: true, requestToSend: true }); } catch (_) {}
+        await delay(300);
         writer = selected.writable.getWriter();
         running = true;
+        bytesReceived = replies = cardReports = attempts = 0;
+        preferred = ""; lastTagAt = 0; activeMode = "multi";
         readDone = readLoop(selected);
-        // Match the 12 dBm reader setting in the desktop checkpoint.
         await writer.write(frame(0xB6, [0x04, 0xB0]));
-        if (running) timer = setTimeout(scan, 350);
+        if (running) timer = setTimeout(scan, 300);
       } catch (error) {
         await close(error.name === "NotFoundError" ? "Reader selection cancelled." :
           "Could not connect. Check the USB reader and try again.");
@@ -159,18 +215,11 @@
       }
     }
 
-    function board() {
-      const now = performance.now();
-      for (const [id, time] of seen) if (now - time > holdMs) seen.delete(id);
-      const ids = Array.from(seen.keys()).sort();
-      refresh();
-      return { cards: ids.filter(id => cards.has(id)).map(id => ({ id, element: cards.get(id) })),
-        legal: ids.every(id => cards.has(id)) };
-    }
+    function board() { const current = snapshot(); refresh(); return current; }
 
     function shareUrl() {
       const url = new URL(location.href);
-      url.search = "?v=reader1";
+      url.search = "?v=reader2";
       url.hash = "cards=v1." + packCards(cards);
       return url.toString();
     }
@@ -181,9 +230,7 @@
       try {
         await navigator.clipboard.writeText(url);
         notice = "Play link copied."; refresh();
-      } catch (_) {
-        window.prompt("Copy this play link", url);
-      }
+      } catch (_) { window.prompt("Copy this play link", url); }
     }
 
     function init() {
@@ -216,9 +263,13 @@
         } else if (target.hasAttribute("data-reader-import")) input.click();
         else void copyLink();
       });
+      document.addEventListener("change", event => {
+        if (!event.target.matches("[data-reader-mode]")) return;
+        choice = ["auto", "multi", "single"].includes(event.target.value) ? event.target.value : "auto";
+        preferred = ""; attempts = 0; refresh();
+      });
       refresh();
       if (supported()) {
-        // Reconnect a previously approved CH340 when there is only one match.
         navigator.serial.getPorts().then(ports => {
           const matches = ports.filter(p => p.getInfo().usbVendorId === 0x1A86);
           if (matches.length === 1 && !busy && !running) void connect(matches[0]);
